@@ -1,0 +1,57 @@
+# FortrendMath
+
+A cross-platform educational C++23 mathematics
+library for computer graphics and rendering engines.
+
+## Current features
+
+- Three-dimensional points and vectors.
+- Basic vector arithmetic.
+- Point translation and displacement.
+- Type-safe mathematical operations.
+- GoogleTest unit tests.
+
+## Technology stack
+
+- C++23
+- CMake
+- Conan 2
+- GoogleTest
+
+## Build on Windows
+
+Run the following commands in Developer PowerShell
+for Visual Studio 2022:
+
+```powershell
+conan install . `
+    -s:h build_type=Debug `
+    -s:h compiler.cppstd=23 `
+    -s:h arch=x86_64 `
+    -c "tools.cmake.cmaketoolchain:generator=Visual Studio 17 2022" `
+    --build=missing
+
+cmake --preset conan-default
+cmake --build --preset conan-debug
+```
+
+## Run tests
+
+```powershell
+ctest --test-dir build -C Debug --output-on-failure
+```
+
+## Project structure
+
+- `include/` - Public API.
+- `src/` - Library implementation.
+- `examples/` - Usage examples.
+- `tests/` - Automated tests.
+
+## Current limitations
+
+This is an educational library under development.
+The first version implements basic point and vector
+arithmetic. Numerical robustness, transformations,
+advanced geometry, and performance optimization
+will be introduced in subsequent lessons.
