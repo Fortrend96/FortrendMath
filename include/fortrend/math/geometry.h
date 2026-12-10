@@ -25,4 +25,13 @@ namespace fortrend::math
     [[nodiscard]] SVector3 operator-(const SPoint3& ptA, const SPoint3& ptB) noexcept;
     [[nodiscard]] SPoint3 operator+(const SPoint3& ptPoint, const SVector3& vOffset) noexcept;
     [[nodiscard]] SPoint3 operator-(const SPoint3& ptPoint, const SVector3& vOffset) noexcept;
+
+
+    [[nodiscard]] double lengthSquared(const SVector3& vValue) noexcept;
+    [[nodiscard]] double length(const SVector3& vValue) noexcept;
+    [[nodiscard]] double distanceSquared(const SPoint3& ptA, const SPoint3& ptB) noexcept;
+    [[nodiscard]] double distance(const SPoint3& ptA, const SPoint3& ptB) noexcept;
+    [[nodiscard]] bool tryNormalize(const SVector3& vValue, SVector3& vResult) noexcept;
+    [[nodiscard]] bool almostEqual(const double dA, const double dB, 
+                                    double dAbsTolerance, double dRelTolerance) noexcept;
 }

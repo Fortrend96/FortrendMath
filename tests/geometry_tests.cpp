@@ -1,10 +1,23 @@
 #include "fortrend/math/geometry.h"
 
 #include <gtest/gtest.h>
+
+#include <cmath>
+#include <limits>
 #include <type_traits>
 
 using fortrend::math::SPoint3;
 using fortrend::math::SVector3;
+using fortrend::math::length;
+using fortrend::math::lengthSquared;
+using fortrend::math::distance;
+using fortrend::math::distanceSquared;
+using fortrend::math::tryNormalize;
+using fortrend::math::almostEqual;
+
+// ==================================================
+// Vector operations Ч Lesson 1
+// ==================================================
 
 TEST(Vector3Tests, DefaultVectorIsZero)
 {
@@ -17,8 +30,8 @@ TEST(Vector3Tests, DefaultVectorIsZero)
 
 TEST(Vector3Tests, Addition)
 {
-    const SVector3 vA(1.0, 2.0, 3.0);
-    const SVector3 vB(4.0, 5.0, 6.0);
+    const SVector3 vA{ 1.0, 2.0, 3.0 };
+    const SVector3 vB{ 4.0, 5.0, 6.0 };
 
     const SVector3 vResult = vA + vB;
 
@@ -76,6 +89,10 @@ TEST(Vector3Tests, MultiplicationByZero)
     EXPECT_DOUBLE_EQ(vResult.dY, 0.0);
     EXPECT_DOUBLE_EQ(vResult.dZ, 0.0);
 }
+
+// ==================================================
+// Point operations Ч Lesson 1
+// ==================================================
 
 TEST(Point3Tests, DifferenceProducesVector)
 {
@@ -153,6 +170,275 @@ TEST(Point3Tests, Midpoint)
     EXPECT_DOUBLE_EQ(ptMiddle.dZ, 2.0);
 }
 
+// ==================================================
+// Length Ч Lesson 2
+// ==================================================
+
+TEST(LengthTests, LengthAndSquaredLength)
+{
+    const SVector3 vA{ 3.0, 4.0, 0.0 };
+    const SVector3 vB{ 2.0, 3.0, 6.0 };
+
+    EXPECT_DOUBLE_EQ(length(vA), 5.0);
+    EXPECT_DOUBLE_EQ(lengthSquared(vA), 25.0);
+
+    EXPECT_DOUBLE_EQ(length(vB), 7.0);
+    EXPECT_DOUBLE_EQ(lengthSquared(vB), 49.0);
+}
+
+TEST(LengthTests, ZeroAndOppositeVector)
+{
+    const SVector3 vZero{};
+    const SVector3 vValue{ 3.0, 4.0, 0.0 };
+
+    EXPECT_DOUBLE_EQ(length(vZero), 0.0);
+    EXPECT_DOUBLE_EQ(lengthSquared(vZero), 0.0);
+
+    EXPECT_DOUBLE_EQ(length(-vValue), length(vValue));
+}
+
+TEST(LengthTests, ExtremeRange)
+{
+    const SVector3 vLarge{ 1e200, 1e200, 0.0 };
+    const SVector3 vSmall{ 1e-200, 1e-200, 0.0 };
+
+    EXPECT_TRUE(std::isfinite(length(vLarge)));
+
+    EXPECT_NEAR(length(vLarge) / 1e200, std::sqrt(2.0), 1e-14);
+
+    EXPECT_GT(length(vSmall), 0.0);
+
+    EXPECT_NEAR(length(vSmall) / 1e-200, std::sqrt(2.0), 1e-14);
+
+    // ѕровер€ем ограничени€ квадрата длины.
+    EXPECT_TRUE(std::isinf(lengthSquared(vLarge)));
+    EXPECT_DOUBLE_EQ(lengthSquared(vSmall), 0.0);
+}
+
+// ==================================================
+// Distance Ч Lesson 2
+// ==================================================
+
+TEST(DistanceTests, DistanceAndSquaredDistance)
+{
+    const SPoint3 ptA{ 10.0, 5.0, 2.0 };
+    const SPoint3 ptB{ 13.0, 9.0, 2.0 };
+
+    EXPECT_DOUBLE_EQ(distance(ptA, ptB), 5.0);
+    EXPECT_DOUBLE_EQ(distanceSquared(ptA, ptB), 25.0);
+}
+
+TEST(DistanceTests, SymmetryAndIdenticalPoints)
+{
+    const SPoint3 ptA{ 1.0, 2.0, 3.0 };
+    const SPoint3 ptB{ 4.0, 6.0, 3.0 };
+
+    EXPECT_DOUBLE_EQ(distance(ptA, ptB), distance(ptB, ptA));
+
+    EXPECT_DOUBLE_EQ(distance(ptA, ptA), 0.0);
+}
+
+TEST(DistanceTests, TranslationInvariant)
+{
+    const SPoint3 ptA{ 10.0, 5.0, 2.0 };
+    const SPoint3 ptB{ 13.0, 9.0, 2.0 };
+
+    const SVector3 vOffset{ 100.0, -50.0, 12.0 };
+
+    EXPECT_DOUBLE_EQ(distance(ptA, ptB), distance(ptA + vOffset, ptB + vOffset));
+}
+
+// ==================================================
+// Normalization Ч Lesson 2
+// ==================================================
+
+TEST(NormalizationTests, OrdinaryVector)
+{
+    const SVector3 vValue{ 3.0, 4.0, 0.0 };
+
+    SVector3 vResult{};
+
+    ASSERT_TRUE(tryNormalize(vValue, vResult));
+
+    EXPECT_NEAR(vResult.dX, 0.6, 1e-14);
+    EXPECT_NEAR(vResult.dY, 0.8, 1e-14);
+    EXPECT_DOUBLE_EQ(vResult.dZ, 0.0);
+
+    EXPECT_NEAR(length(vResult), 1.0, 1e-14);
+}
+
+TEST(NormalizationTests, UnitAndNegativeVector)
+{
+    const SVector3 vUnit{ 1.0, 0.0, 0.0 };
+    const SVector3 vNegative{ -3.0, -4.0, 0.0 };
+
+    SVector3 vResult{};
+
+    ASSERT_TRUE(tryNormalize(vUnit, vResult));
+
+    EXPECT_DOUBLE_EQ(vResult.dX, 1.0);
+    EXPECT_DOUBLE_EQ(vResult.dY, 0.0);
+    EXPECT_DOUBLE_EQ(vResult.dZ, 0.0);
+
+    ASSERT_TRUE(tryNormalize(vNegative, vResult));
+
+    EXPECT_NEAR(vResult.dX, -0.6, 1e-14);
+    EXPECT_NEAR(vResult.dY, -0.8, 1e-14);
+
+    EXPECT_NEAR(length(vResult), 1.0, 1e-14);
+}
+
+TEST(NormalizationTests, RejectZeroVector)
+{
+    const SVector3 vZero{};
+
+    SVector3 vResult{ 7.0, 8.0, 9.0 };
+
+    EXPECT_FALSE(tryNormalize(vZero, vResult));
+
+    // ¬ыходной параметр не должен измен€тьс€.
+    EXPECT_DOUBLE_EQ(vResult.dX, 7.0);
+    EXPECT_DOUBLE_EQ(vResult.dY, 8.0);
+    EXPECT_DOUBLE_EQ(vResult.dZ, 9.0);
+}
+
+TEST(NormalizationTests, RejectNonFiniteVector)
+{
+    const double dInfinity = std::numeric_limits<double>::infinity();
+
+    const double dNaN = std::numeric_limits<double>::quiet_NaN();
+
+    const SVector3 vInfinity{ dInfinity, 1.0, 1.0 };
+
+    const SVector3 vNaN{ 1.0, dNaN, 1.0 };
+
+    SVector3 vResult{ 7.0, 8.0, 9.0 };
+
+    EXPECT_FALSE(tryNormalize(vInfinity, vResult));
+    EXPECT_FALSE(tryNormalize(vNaN, vResult));
+
+    EXPECT_DOUBLE_EQ(vResult.dX, 7.0);
+    EXPECT_DOUBLE_EQ(vResult.dY, 8.0);
+    EXPECT_DOUBLE_EQ(vResult.dZ, 9.0);
+}
+
+TEST(NormalizationTests, ExtremeMagnitude)
+{
+    const SVector3 vLarge{ 1e200, 1e200, 0.0 };
+    const SVector3 vSmall{ 1e-200, 1e-200, 0.0 };
+
+    const double dMax = std::numeric_limits<double>::max();
+
+    const SVector3 vExtreme{ dMax, dMax, 0.0 };
+
+    const double dExpected = 1.0 / std::sqrt(2.0);
+
+    SVector3 vResult{};
+
+    ASSERT_TRUE(tryNormalize(vLarge, vResult));
+
+    EXPECT_NEAR(vResult.dX, dExpected, 1e-14);
+    EXPECT_NEAR(vResult.dY, dExpected, 1e-14);
+
+    EXPECT_NEAR(length(vResult), 1.0, 1e-14);
+
+    ASSERT_TRUE(tryNormalize(vSmall, vResult));
+
+    EXPECT_NEAR(vResult.dX, dExpected, 1e-14);
+    EXPECT_NEAR(vResult.dY, dExpected, 1e-14);
+
+    EXPECT_NEAR(length(vResult), 1.0, 1e-14);
+
+    ASSERT_TRUE(tryNormalize(vExtreme, vResult));
+
+    EXPECT_NEAR(vResult.dX, dExpected, 1e-14);
+    EXPECT_NEAR(vResult.dY, dExpected, 1e-14);
+
+    EXPECT_NEAR(length(vResult), 1.0, 1e-14);
+}
+
+TEST(NormalizationTests, NormalizeInPlace)
+{
+    SVector3 vValue{ 3.0, 4.0, 0.0 };
+
+    ASSERT_TRUE(tryNormalize(vValue, vValue));
+
+    EXPECT_NEAR(vValue.dX, 0.6, 1e-14);
+    EXPECT_NEAR(vValue.dY, 0.8, 1e-14);
+    EXPECT_DOUBLE_EQ(vValue.dZ, 0.0);
+
+    EXPECT_NEAR(length(vValue), 1.0, 1e-14);
+}
+
+// ==================================================
+// Numerical comparison Ч Lesson 2
+// ==================================================
+
+TEST(AlmostEqualTests, DecimalSum)
+{
+    EXPECT_TRUE(almostEqual(0.1 + 0.2, 0.3, 1e-15, 1e-12));
+}
+
+TEST(AlmostEqualTests, NearZero)
+{
+    EXPECT_TRUE(almostEqual(1e-10, 0.0, 1e-9, 1e-6));
+    EXPECT_FALSE(almostEqual(1e-5, 0.0, 1e-9, 1e-6));
+}
+
+TEST(AlmostEqualTests, RelativeScale)
+{
+    EXPECT_TRUE(almostEqual(1000000.0, 1000000.5, 1e-6, 1e-6));
+    EXPECT_TRUE(almostEqual(1000000.5, 1000000.0, 1e-6, 1e-6));
+}
+
+TEST(AlmostEqualTests, PhysicalTolerance)
+{
+    EXPECT_FALSE(almostEqual(1000000.0, 1000000.5, 0.001, 0.0));
+}
+
+TEST(AlmostEqualTests, ExactAndBoundary)
+{
+    EXPECT_TRUE(almostEqual(1.0, 1.0, 0.0, 0.0));
+
+    EXPECT_TRUE(almostEqual(0.0, -0.0, 0.0, 0.0));
+
+    EXPECT_TRUE(almostEqual(1.0, 1.125, 0.125, 0.0));
+
+    EXPECT_FALSE(almostEqual(1.0, 1.25, 0.125, 0.0));
+}
+
+TEST(AlmostEqualTests, InvalidInputs)
+{
+    const double dInfinity = std::numeric_limits<double>::infinity();
+
+    const double dNaN = std::numeric_limits<double>::quiet_NaN();
+
+    EXPECT_FALSE(almostEqual(dNaN, dNaN, 0.0, 0.0));
+
+    EXPECT_FALSE(almostEqual(dInfinity, dInfinity, 0.0, 0.0));
+
+    EXPECT_FALSE(almostEqual(1.0, 1.0, -1.0, 0.0));
+
+    EXPECT_FALSE(almostEqual(1.0, 1.0, 0.0, -1.0));
+
+    EXPECT_FALSE(almostEqual(1.0, 1.0, 0.0, 2.0));
+
+    EXPECT_FALSE(almostEqual(1.0, 2.0, dInfinity, 0.0));
+
+    EXPECT_FALSE(almostEqual(1.0, 2.0, 0.0, dNaN));
+}
+
+TEST(AlmostEqualTests, OppositeExtremeValues)
+{
+    const double dMax = std::numeric_limits<double>::max();
+
+    EXPECT_FALSE(almostEqual(dMax, -dMax, dMax, 1.0));
+}
+
+// ==================================================
+// Compile-time API validation
+// ==================================================
+
 template<class T>
 concept CSelfAddable = requires(T tValue)
 {
@@ -162,5 +448,6 @@ concept CSelfAddable = requires(T tValue)
 static_assert(CSelfAddable<SVector3>);
 static_assert(!CSelfAddable<SPoint3>);
 
-static_assert(std::is_same_v<decltype(SPoint3{} - SPoint3{}), SVector3>);
+static_assert(std::is_same_v<decltype(SPoint3{} - SPoint3{}),SVector3>);
+
 static_assert(std::is_same_v<decltype(SPoint3{} + SVector3{}), SPoint3>);
