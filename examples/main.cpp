@@ -1,55 +1,66 @@
 #include "fortrend/math/geometry.h"
 
 #include <iostream>
-#include <numbers>
 
 int main()
 {
     using namespace fortrend::math;
 
-    const SVector3 vA{ 3.0, 4.0, 0.0 };
-    const SVector3 vB{ 2.0, 0.0, 0.0 };
+    const SVector3 vA{ 1.0, 2.0, 3.0 };
+    const SVector3 vB{ 4.0, 5.0, 6.0 };
 
-    const double dDotProduct = dot(vA, vB);
+    const SVector3 vCross =
+        cross(vA, vB);
 
-    double dAngleRadians = 0.0;
+    std::cout << "Cross: ("
+        << vCross.dX << ", "
+        << vCross.dY << ", "
+        << vCross.dZ << ")\n";
 
-    SVector3 vProjected{};
-    SVector3 vRejected{};
+    std::cout << "Orthogonality A: "
+        << dot(vA, vCross)
+        << '\n';
 
-    if (!tryAngleBetween(vA, vB, dAngleRadians) ||
-        !tryProject(vA, vB, vProjected) ||
-        !tryReject(vA, vB, vRejected))
+    std::cout << "Orthogonality B: "
+        << dot(vB, vCross)
+        << '\n';
+
+    const SPoint3 ptA{ 1.0, 1.0, 2.0 };
+    const SPoint3 ptB{ 4.0, 1.0, 2.0 };
+    const SPoint3 ptC{ 1.0, 5.0, 2.0 };
+
+    SVector3 vNormal{};
+
+    if (!tryTriangleUnitNormal(
+        ptA, ptB, ptC, vNormal))
     {
-        std::cerr << "Invalid vector operation\n";
+        std::cerr << "Invalid triangle normal\n";
 
         return 1;
     }
 
-    const double dAngleDegrees = dAngleRadians * 180.0 / std::numbers::pi;
+    std::cout << "Triangle normal: ("
+        << vNormal.dX << ", "
+        << vNormal.dY << ", "
+        << vNormal.dZ << ")\n";
 
-    std::cout << "Dot: " << dDotProduct << '\n';
+    std::cout << "Triangle area: "
+        << triangleArea(ptA, ptB, ptC)
+        << '\n';
 
-    std::cout << "Angle: " << dAngleDegrees << " degrees\n";
+    const SVector3 vEdgeA{ 2.0, 0.0, 0.0 };
+    const SVector3 vEdgeB{ 0.0, 3.0, 0.0 };
+    const SVector3 vEdgeC{ 1.0, 1.0, 4.0 };
 
-    std::cout << "Projection: ("
-        << vProjected.dX << ", "
-        << vProjected.dY << ", "
-        << vProjected.dZ << ")\n";
+    const double dSignedVolume =
+        scalarTripleProduct(
+            vEdgeA,
+            vEdgeB,
+            vEdgeC);
 
-    std::cout << "Rejection: ("
-        << vRejected.dX << ", "
-        << vRejected.dY << ", "
-        << vRejected.dZ << ")\n";
-
-    const SVector3 vReconstructed = vProjected + vRejected;
-
-    std::cout << "Reconstructed: ("
-        << vReconstructed.dX << ", "
-        << vReconstructed.dY << ", "
-        << vReconstructed.dZ << ")\n";
-
-    std::cout << "Orthogonality check: " << dot(vRejected, vB) << '\n';
+    std::cout << "Signed volume: "
+        << dSignedVolume
+        << '\n';
 
     return 0;
 }

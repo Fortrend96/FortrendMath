@@ -41,4 +41,10 @@ namespace fortrend::math
     [[nodiscard]] bool tryReject(const SVector3& vValue, const SVector3& vAxis, SVector3& vResult) noexcept;
     [[nodiscard]] bool tryClosestPointOnLine(const SPoint3& ptOrigin, const SVector3& vDirection, 
                                             const SPoint3& ptQuery, SPoint3& ptResult) noexcept;
+
+    [[nodiscard]] SVector3 cross(const SVector3& vA, const SVector3& vB) noexcept;
+    [[nodiscard]] double scalarTripleProduct(const SVector3& vA, const SVector3& vB, const SVector3& vC) noexcept;
+    [[nodiscard]] double triangleArea(const SPoint3& ptA, const SPoint3& ptB, const SPoint3& ptC) noexcept;
+    [[nodiscard]] bool tryTriangleUnitNormal(const SPoint3& ptA, const SPoint3& ptB,
+                                            const SPoint3& ptC, SVector3& vResult) noexcept;
 }

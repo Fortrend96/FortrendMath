@@ -23,7 +23,11 @@ include(CTest)
 if(BUILD_TESTING)
     find_package(GTest CONFIG REQUIRED)
 
-    add_executable(FortrendMathTests tests/geometry_tests.cpp)
+    add_executable(
+        FortrendMathTests 
+        tests/geometry_tests.cpp
+        tests/vector_products_tests.cpp
+    )
 
     target_link_libraries(FortrendMathTests PRIVATE FortrendMath GTest::gtest_main)
 

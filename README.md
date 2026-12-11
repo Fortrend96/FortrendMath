@@ -11,6 +11,14 @@ library for computer graphics and rendering engines.
 - Type-safe mathematical operations.
 - GoogleTest unit tests.
 
+- Three-dimensional cross product.
+- Scalar triple product and signed volume.
+- Triangle area computation.
+- Checked unit normal computation.
+- Triangle winding orientation.
+- Degenerate geometry handling.
+- Scale-aware normal computation.
+
 ## Technology stack
 
 - C++23

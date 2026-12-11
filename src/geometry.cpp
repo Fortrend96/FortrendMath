@@ -261,4 +261,48 @@ return true;
         return true;
     }
 
+
+    SVector3 cross(const SVector3& vA, const SVector3& vB) noexcept
+    {
+        return SVector3{
+            vA.dY * vB.dZ - vA.dZ * vB.dY,
+            vA.dZ * vB.dX - vA.dX * vB.dZ,
+            vA.dX * vB.dY - vA.dY * vB.dX
+        };
+    }
+
+    double scalarTripleProduct(const SVector3& vA, const SVector3& vB, const SVector3& vC) noexcept
+    {
+        return dot(vA, cross(vB, vC));
+    }
+
+    double triangleArea(const SPoint3& ptA, const SPoint3& ptB, const SPoint3& ptC) noexcept
+    {
+        SVector3 vAB = ptB - ptA;
+        SVector3 vAC = ptC - ptA;
+
+        return 0.5 * length(cross(vAB, vAC));
+    }
+
+    bool tryTriangleUnitNormal(
+        const SPoint3& ptA, 
+        const SPoint3& ptB,
+        const SPoint3& ptC, 
+        SVector3& vResult
+    ) noexcept
+    {
+        SVector3 vAB = ptB - ptA;
+        SVector3 vAC = ptC - ptA;
+
+        SVector3 vUnitAB{};
+        SVector3 vUnitAC{};
+
+        if (!tryNormalize(vAB, vUnitAB) || !tryNormalize(vAC, vUnitAC))
+        {
+            return false;
+        }
+
+        return tryNormalize(cross(vUnitAB, vUnitAC), vResult);
+    }
+
 }

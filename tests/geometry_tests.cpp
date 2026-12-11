@@ -689,6 +689,9 @@ TEST(ProjectionTests, InPlaceOperations)
     EXPECT_DOUBLE_EQ(vValue.dZ, 0.0);
 }
 
+
+
+
 // ==================================================
 // Compile-time API validation
 // ==================================================
