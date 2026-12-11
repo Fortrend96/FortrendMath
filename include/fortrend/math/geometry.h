@@ -34,4 +34,11 @@ namespace fortrend::math
     [[nodiscard]] bool tryNormalize(const SVector3& vValue, SVector3& vResult) noexcept;
     [[nodiscard]] bool almostEqual(const double dA, const double dB, 
                                     double dAbsTolerance, double dRelTolerance) noexcept;
+
+    [[nodiscard]] double dot(const SVector3& vA, const SVector3& vB) noexcept;
+    [[nodiscard]] bool tryAngleBetween(const SVector3& vA, const SVector3& vB, double& dAngleRadians) noexcept;
+    [[nodiscard]] bool tryProject(const SVector3& vValue, const SVector3& vAxis, SVector3& vResult) noexcept;
+    [[nodiscard]] bool tryReject(const SVector3& vValue, const SVector3& vAxis, SVector3& vResult) noexcept;
+    [[nodiscard]] bool tryClosestPointOnLine(const SPoint3& ptOrigin, const SVector3& vDirection, 
+                                            const SPoint3& ptQuery, SPoint3& ptResult) noexcept;
 }

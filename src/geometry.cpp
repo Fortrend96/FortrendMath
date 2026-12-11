@@ -76,18 +76,12 @@ namespace fortrend::math
 
     double lengthSquared(const SVector3& vValue) noexcept
     {
-        return
-            vValue.dX * vValue.dX +
-            vValue.dY * vValue.dY +
-            vValue.dZ * vValue.dZ;
+        return dot(vValue, vValue);
     }
 
     double length(const SVector3& vValue) noexcept
     {
-        return std::hypot(
-            vValue.dX,
-            vValue.dY,
-            vValue.dZ);
+        return std::hypot(vValue.dX, vValue.dY, vValue.dZ);
     }
 
     double distanceSquared(const SPoint3& ptA, const SPoint3& ptB) noexcept
@@ -114,25 +108,25 @@ namespace fortrend::math
         const double dScale = 
             std::max({ std::abs(vValue.dX), std::abs(vValue.dY), std::abs(vValue.dZ) });
 
-        // Нулевой вектор не имеет направления.
-        if (dScale == 0.0)
-        {
-            return false;
-        }
+// Нулевой вектор не имеет направления.
+if (dScale == 0.0)
+{
+    return false;
+}
 
-        // Приводим компоненты к безопасному диапазону.
-        const SVector3 vScaled{ 
-            vValue.dX / dScale, 
-            vValue.dY / dScale, 
-            vValue.dZ / dScale 
-        };
+// Приводим компоненты к безопасному диапазону.
+const SVector3 vScaled{
+    vValue.dX / dScale,
+    vValue.dY / dScale,
+    vValue.dZ / dScale
+};
 
-        const double dLength = length(vScaled);
+const double dLength = length(vScaled);
 
-        // Формируем единичный вектор.
-        vResult = { vScaled.dX / dLength, vScaled.dY / dLength, vScaled.dZ / dLength };
+// Формируем единичный вектор.
+vResult = { vScaled.dX / dLength, vScaled.dY / dLength, vScaled.dZ / dLength };
 
-        return true;
+return true;
     }
 
     bool almostEqual(double dA, double dB, double dAbsTolerance, double dRelTolerance) noexcept
@@ -155,13 +149,116 @@ namespace fortrend::math
             return true;
         }
 
-        const double dDifference =  std::abs(dA - dB);
+        const double dDifference = std::abs(dA - dB);
 
         const double dScale = std::max(std::abs(dA), std::abs(dB));
 
         const double dTolerance = std::max(dAbsTolerance, dRelTolerance * dScale);
 
         return dDifference <= dTolerance;
+    }
+
+    double dot(const SVector3& vA, const SVector3& vB) noexcept
+    {
+        return vA.dX * vB.dX + vA.dY * vB.dY + vA.dZ * vB.dZ;
+    }
+
+    bool tryAngleBetween(const SVector3& vA, const SVector3& vB, double& dAngleRadians) noexcept
+    {
+        SVector3 vUnitA{};
+        SVector3 vUnitB{};
+
+        if (!tryNormalize(vA, vUnitA) || !tryNormalize(vB, vUnitB))
+        {
+            return false;
+        }
+
+        double dCosVal = std::clamp(dot(vUnitA, vUnitB), -1.0, 1.0);
+
+        dAngleRadians = std::acos(dCosVal);
+        return true;
+    }
+
+    bool tryProject(const SVector3& vValue, const SVector3& vAxis, SVector3& vResult) noexcept
+    {
+        if (!std::isfinite(vValue.dX) ||
+            !std::isfinite(vValue.dY) ||
+            !std::isfinite(vValue.dZ))
+        {
+            return false;
+        }
+
+        SVector3 vUnitAxis{};
+
+        if (!tryNormalize(vAxis, vUnitAxis))
+        {
+            return false;
+        }
+
+        const double dSignedLength = dot(vValue, vUnitAxis);
+
+        if (!std::isfinite(dSignedLength))
+        {
+            return false;
+        }
+
+        const SVector3 vProjected =
+            vUnitAxis * dSignedLength;
+
+        if (!std::isfinite(vProjected.dX) ||
+            !std::isfinite(vProjected.dY) ||
+            !std::isfinite(vProjected.dZ))
+        {
+            return false;
+        }
+
+        vResult = vProjected;
+
+        return true;
+    }
+
+    bool tryReject(const SVector3& vValue, const SVector3& vAxis, SVector3& vResult) noexcept
+    {
+        SVector3 vProjected{};
+
+        if (!tryProject(vValue, vAxis, vProjected))
+        {
+            return false;
+        }
+
+        const SVector3 vRejected = vValue - vProjected;
+
+        if (!std::isfinite(vRejected.dX) ||
+            !std::isfinite(vRejected.dY) ||
+            !std::isfinite(vRejected.dZ))
+        {
+            return false;
+        }
+
+        vResult = vRejected;
+
+        return true;
+    }
+
+    bool tryClosestPointOnLine(
+        const SPoint3& ptOrigin,
+        const SVector3& vDirection,
+        const SPoint3& ptQuery,
+        SPoint3& ptResult
+    ) noexcept
+    {
+        const SVector3 vOffset = ptQuery - ptOrigin;
+
+        SVector3 vProjected{};
+
+        if (!tryProject( vOffset, vDirection, vProjected))
+        {
+            return false;
+        }
+
+        ptResult = ptOrigin + vProjected;
+
+        return true;
     }
 
 }

@@ -1,42 +1,55 @@
 #include "fortrend/math/geometry.h"
 
 #include <iostream>
+#include <numbers>
 
 int main()
 {
     using namespace fortrend::math;
 
-    const SPoint3 ptCamera{ 10.0, 5.0, 2.0 };
+    const SVector3 vA{ 3.0, 4.0, 0.0 };
+    const SVector3 vB{ 2.0, 0.0, 0.0 };
 
-    const SPoint3 ptTarget{ 13.0, 9.0, 2.0 };
+    const double dDotProduct = dot(vA, vB);
 
-    const SVector3 vOffset = ptTarget - ptCamera;
+    double dAngleRadians = 0.0;
 
-    SVector3 vDirection{};
+    SVector3 vProjected{};
+    SVector3 vRejected{};
 
-    if (!tryNormalize(vOffset, vDirection))
+    if (!tryAngleBetween(vA, vB, dAngleRadians) ||
+        !tryProject(vA, vB, vProjected) ||
+        !tryReject(vA, vB, vRejected))
     {
-        std::cerr << "Direction is undefined\n";
+        std::cerr << "Invalid vector operation\n";
+
         return 1;
     }
 
-    std::cout << "Length squared: " << lengthSquared(vOffset) << '\n';
+    const double dAngleDegrees = dAngleRadians * 180.0 / std::numbers::pi;
 
-    std::cout << "Distance: " << distance(ptCamera, ptTarget) << '\n';
+    std::cout << "Dot: " << dDotProduct << '\n';
 
-    std::cout << "Direction: (" 
-        << vDirection.dX << ", "
-        << vDirection.dY << ", "
-        << vDirection.dZ << ")\n";
+    std::cout << "Angle: " << dAngleDegrees << " degrees\n";
 
-    std::cout << "Direction length: " << length(vDirection) << '\n';
+    std::cout << "Projection: ("
+        << vProjected.dX << ", "
+        << vProjected.dY << ", "
+        << vProjected.dZ << ")\n";
 
-    const bool bAlmostEqual = almostEqual(
-        0.1 + 0.2,
-        0.3,
-        1e-15,
-        1e-12
-    );
+    std::cout << "Rejection: ("
+        << vRejected.dX << ", "
+        << vRejected.dY << ", "
+        << vRejected.dZ << ")\n";
 
-    std::cout << std::boolalpha << "Almost equal: " << bAlmostEqual << '\n';
+    const SVector3 vReconstructed = vProjected + vRejected;
+
+    std::cout << "Reconstructed: ("
+        << vReconstructed.dX << ", "
+        << vReconstructed.dY << ", "
+        << vReconstructed.dZ << ")\n";
+
+    std::cout << "Orthogonality check: " << dot(vRejected, vB) << '\n';
+
+    return 0;
 }

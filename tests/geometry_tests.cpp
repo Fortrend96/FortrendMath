@@ -5,6 +5,7 @@
 #include <cmath>
 #include <limits>
 #include <type_traits>
+#include <numbers>
 
 using fortrend::math::SPoint3;
 using fortrend::math::SVector3;
@@ -14,6 +15,10 @@ using fortrend::math::distance;
 using fortrend::math::distanceSquared;
 using fortrend::math::tryNormalize;
 using fortrend::math::almostEqual;
+using fortrend::math::dot;
+using fortrend::math::tryAngleBetween;
+using fortrend::math::tryProject;
+using fortrend::math::tryReject;
 
 // ==================================================
 // Vector operations — Lesson 1
@@ -433,6 +438,255 @@ TEST(AlmostEqualTests, OppositeExtremeValues)
     const double dMax = std::numeric_limits<double>::max();
 
     EXPECT_FALSE(almostEqual(dMax, -dMax, dMax, 1.0));
+}
+
+// ==================================================
+// Dot product, Angle, Projection — Lesson 3
+// ==================================================
+
+TEST(DotProductTests, OrdinaryVectors)
+{
+    const SVector3 vA{ 2.0, 3.0, 4.0 };
+    const SVector3 vB{ 1.0, 5.0, 2.0 };
+
+    EXPECT_DOUBLE_EQ(dot(vA, vB), 25.0);
+}
+
+TEST(DotProductTests, Commutativity)
+{
+    const SVector3 vA{ 2.0, -3.0, 4.0 };
+    const SVector3 vB{ 1.0, 5.0, -2.0 };
+
+    EXPECT_DOUBLE_EQ(dot(vA, vB), dot(vB, vA));
+}
+
+TEST(DotProductTests, ZeroOrthogonalAndOpposite)
+{
+    const SVector3 vA{ 1.0, 0.0, 0.0 };
+    const SVector3 vB{ 0.0, 1.0, 0.0 };
+    const SVector3 vZero{};
+
+    EXPECT_DOUBLE_EQ(dot(vA, vB), 0.0);
+    EXPECT_DOUBLE_EQ(dot(vA, vZero), 0.0);
+    EXPECT_DOUBLE_EQ(dot(vA, -vA), -1.0);
+}
+
+TEST(DotProductTests, SquaredLength)
+{
+    const SVector3 vValue{ 3.0, 4.0, 0.0 };
+
+    EXPECT_DOUBLE_EQ(dot(vValue, vValue), 25.0);
+
+    EXPECT_DOUBLE_EQ(dot(vValue, vValue), lengthSquared(vValue));
+}
+
+TEST(AngleTests, OrdinaryAngle)
+{
+    const SVector3 vA{ 3.0, 4.0, 0.0 };
+    const SVector3 vB{ 2.0, 0.0, 0.0 };
+
+    double dAngle = 0.0;
+
+    ASSERT_TRUE(tryAngleBetween(vA, vB, dAngle));
+
+    EXPECT_NEAR(dAngle, std::acos(0.6), 1e-14);
+}
+
+TEST(AngleTests, PrincipalAngles)
+{
+    const SVector3 vX{ 1.0, 0.0, 0.0 };
+    const SVector3 vY{ 0.0, 1.0, 0.0 };
+
+    double dAngle = 0.0;
+
+    ASSERT_TRUE(tryAngleBetween(vX, vX, dAngle));
+
+    EXPECT_NEAR(dAngle, 0.0, 1e-14);
+
+    ASSERT_TRUE(tryAngleBetween(vX, vY, dAngle));
+
+    EXPECT_NEAR(dAngle, std::numbers::pi / 2.0, 1e-14);
+
+    ASSERT_TRUE(tryAngleBetween(vX, -vX, dAngle));
+
+    EXPECT_NEAR( dAngle, std::numbers::pi, 1e-14);
+}
+
+TEST(AngleTests, ExtremeMagnitudes)
+{
+    const SVector3 vA{ 1e200, 0.0, 0.0 };
+    const SVector3 vB{ 0.0, 1e-200, 0.0 };
+
+    double dAngle = 0.0;
+
+    ASSERT_TRUE(tryAngleBetween(vA, vB, dAngle));
+
+    EXPECT_NEAR( dAngle, std::numbers::pi / 2.0, 1e-14);
+}
+
+TEST(AngleTests, RejectInvalidVectors)
+{
+    const double dNaN = std::numeric_limits<double>::quiet_NaN();
+
+    const SVector3 vA{ 1.0, 0.0, 0.0 };
+    const SVector3 vZero{};
+    const SVector3 vInvalid{ dNaN, 0.0, 0.0 };
+
+    double dAngle = -1.0;
+
+    EXPECT_FALSE(tryAngleBetween(vA, vZero, dAngle));
+
+    EXPECT_DOUBLE_EQ(dAngle, -1.0);
+
+    EXPECT_FALSE(tryAngleBetween(vInvalid, vA, dAngle));
+
+    EXPECT_DOUBLE_EQ(dAngle, -1.0);
+}
+
+TEST(ProjectionTests, OrdinaryProjection)
+{
+    const SVector3 vA{ 3.0, 4.0, 0.0 };
+    const SVector3 vAxis{ 2.0, 0.0, 0.0 };
+
+    SVector3 vResult{};
+
+    ASSERT_TRUE(
+        tryProject(vA, vAxis, vResult));
+
+    EXPECT_NEAR(vResult.dX, 3.0, 1e-14);
+    EXPECT_DOUBLE_EQ(vResult.dY, 0.0);
+    EXPECT_DOUBLE_EQ(vResult.dZ, 0.0);
+}
+
+TEST(ProjectionTests, AxisScaleInvariance)
+{
+    const SVector3 vA{ 3.0, 4.0, 0.0 };
+
+    const SVector3 vAxisLarge{ 1e200, 0.0, 0.0 };
+    const SVector3 vAxisSmall{ 1e-200, 0.0, 0.0 };
+    const SVector3 vAxisNegative{ -2.0, 0.0, 0.0 };
+
+    SVector3 vResult{};
+
+    ASSERT_TRUE(
+        tryProject(vA, vAxisLarge, vResult));
+
+    EXPECT_NEAR(vResult.dX, 3.0, 1e-14);
+    EXPECT_DOUBLE_EQ(vResult.dY, 0.0);
+    EXPECT_DOUBLE_EQ(vResult.dZ, 0.0);
+
+    ASSERT_TRUE(
+        tryProject(vA, vAxisSmall, vResult));
+
+    EXPECT_NEAR(vResult.dX, 3.0, 1e-14);
+    EXPECT_DOUBLE_EQ(vResult.dY, 0.0);
+    EXPECT_DOUBLE_EQ(vResult.dZ, 0.0);
+
+    ASSERT_TRUE(
+        tryProject(vA, vAxisNegative, vResult));
+
+    EXPECT_NEAR(vResult.dX, 3.0, 1e-14);
+    EXPECT_DOUBLE_EQ(vResult.dY, 0.0);
+    EXPECT_DOUBLE_EQ(vResult.dZ, 0.0);
+}
+
+TEST(ProjectionTests, ZeroAndNegativeProjection)
+{
+    const SVector3 vAxis{ 1.0, 0.0, 0.0 };
+
+    SVector3 vResult{};
+
+    ASSERT_TRUE(tryProject(SVector3{}, vAxis, vResult));
+
+    EXPECT_DOUBLE_EQ(length(vResult), 0.0);
+
+    ASSERT_TRUE(tryProject(SVector3{ -3.0, 4.0, 0.0 }, vAxis, vResult));
+
+    EXPECT_NEAR(vResult.dX, -3.0, 1e-14);
+    EXPECT_DOUBLE_EQ(vResult.dY, 0.0);
+    EXPECT_DOUBLE_EQ(vResult.dZ, 0.0);
+}
+
+TEST(ProjectionTests, DecompositionAndOrthogonality)
+{
+    const SVector3 vA{ 3.0, 4.0, 5.0 };
+    const SVector3 vAxis{ 1.0, 2.0, 1.0 };
+
+    SVector3 vProjected{};
+    SVector3 vRejected{};
+
+    ASSERT_TRUE(tryProject(vA, vAxis, vProjected));
+
+    ASSERT_TRUE(tryReject(vA, vAxis, vRejected));
+
+    const SVector3 vReconstructed = vProjected + vRejected;
+
+    EXPECT_NEAR(vReconstructed.dX, vA.dX, 1e-13);
+
+    EXPECT_NEAR( vReconstructed.dY, vA.dY, 1e-13);
+
+    EXPECT_NEAR( vReconstructed.dZ, vA.dZ, 1e-13);
+
+    EXPECT_NEAR(dot(vRejected, vAxis), 0.0, 1e-13);
+}
+
+TEST(ProjectionTests, RejectInvalidInput)
+{
+    const double dNaN = std::numeric_limits<double>::quiet_NaN();
+
+    const SVector3 vA{ 3.0, 4.0, 0.0 };
+    const SVector3 vAxis{ 1.0, 0.0, 0.0 };
+    const SVector3 vZero{};
+    const SVector3 vInvalid{ dNaN, 0.0, 0.0 };
+
+    SVector3 vResult{ 7.0, 8.0, 9.0 };
+
+    EXPECT_FALSE(tryProject(vA, vZero, vResult));
+
+    EXPECT_FALSE(tryProject(vInvalid, vAxis, vResult));
+
+    EXPECT_FALSE(tryReject(vA, vZero, vResult));
+
+    EXPECT_DOUBLE_EQ(vResult.dX, 7.0);
+    EXPECT_DOUBLE_EQ(vResult.dY, 8.0);
+    EXPECT_DOUBLE_EQ(vResult.dZ, 9.0);
+}
+
+TEST(ProjectionTests, RejectOverflow)
+{
+    const double dMax = std::numeric_limits<double>::max();
+
+    const SVector3 vA{ dMax, dMax, 0.0 };
+    const SVector3 vAxis{ 1.0, 1.0, 0.0 };
+
+    SVector3 vResult{ 7.0, 8.0, 9.0 };
+
+    EXPECT_FALSE(tryProject(vA, vAxis, vResult));
+
+    EXPECT_DOUBLE_EQ(vResult.dX, 7.0);
+    EXPECT_DOUBLE_EQ(vResult.dY, 8.0);
+    EXPECT_DOUBLE_EQ(vResult.dZ, 9.0);
+}
+
+TEST(ProjectionTests, InPlaceOperations)
+{
+    const SVector3 vAxis{ 2.0, 0.0, 0.0 };
+
+    SVector3 vValue{ 3.0, 4.0, 0.0 };
+
+    ASSERT_TRUE(tryProject(vValue, vAxis, vValue));
+
+    EXPECT_NEAR(vValue.dX, 3.0, 1e-14);
+    EXPECT_DOUBLE_EQ(vValue.dY, 0.0);
+    EXPECT_DOUBLE_EQ(vValue.dZ, 0.0);
+
+    vValue = { 3.0, 4.0, 0.0 };
+
+    ASSERT_TRUE(tryReject(vValue, vAxis, vValue));
+
+    EXPECT_DOUBLE_EQ(vValue.dX, 0.0);
+    EXPECT_NEAR(vValue.dY, 4.0, 1e-14);
+    EXPECT_DOUBLE_EQ(vValue.dZ, 0.0);
 }
 
 // ==================================================
