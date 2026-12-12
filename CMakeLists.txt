@@ -10,7 +10,12 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(FortrendMath STATIC src/geometry.cpp)
+add_library(
+    FortrendMath 
+    STATIC 
+    src/geometry.cpp
+    src/basis.cpp
+)
 
 target_include_directories(FortrendMath PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
@@ -27,6 +32,7 @@ if(BUILD_TESTING)
         FortrendMathTests 
         tests/geometry_tests.cpp
         tests/vector_products_tests.cpp
+        tests/basis_tests.cpp
     )
 
     target_link_libraries(FortrendMathTests PRIVATE FortrendMath GTest::gtest_main)

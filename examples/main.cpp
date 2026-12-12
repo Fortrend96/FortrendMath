@@ -1,4 +1,4 @@
-#include "fortrend/math/geometry.h"
+#include "fortrend/math/basis.h"
 
 #include <iostream>
 
@@ -6,60 +6,81 @@ int main()
 {
     using namespace fortrend::math;
 
-    const SVector3 vA{ 1.0, 2.0, 3.0 };
-    const SVector3 vB{ 4.0, 5.0, 6.0 };
+    const SBasis3 sBasis{
+        {2.0, 0.0, 0.0},
+        {1.0, 1.0, 0.0},
+        {0.0, 0.0, 3.0}
+    };
 
-    const SVector3 vCross =
-        cross(vA, vB);
+    const SVector3 vLocal{ 1.0, 3.0, 2.0 };
 
-    std::cout << "Cross: ("
-        << vCross.dX << ", "
-        << vCross.dY << ", "
-        << vCross.dZ << ")\n";
+    const SVector3 vWorld =
+        fromBasis(sBasis, vLocal);
 
-    std::cout << "Orthogonality A: "
-        << dot(vA, vCross)
-        << '\n';
+    std::cout << "World vector: ("
+        << vWorld.dX << ", "
+        << vWorld.dY << ", "
+        << vWorld.dZ << ")\n";
 
-    std::cout << "Orthogonality B: "
-        << dot(vB, vCross)
-        << '\n';
+    SVector3 vRecovered{};
 
-    const SPoint3 ptA{ 1.0, 1.0, 2.0 };
-    const SPoint3 ptB{ 4.0, 1.0, 2.0 };
-    const SPoint3 ptC{ 1.0, 5.0, 2.0 };
-
-    SVector3 vNormal{};
-
-    if (!tryTriangleUnitNormal(
-        ptA, ptB, ptC, vNormal))
+    if (!tryToBasis(
+        sBasis,
+        vWorld,
+        vRecovered))
     {
-        std::cerr << "Invalid triangle normal\n";
+        std::cerr << "Basis conversion failed\n";
 
         return 1;
     }
 
-    std::cout << "Triangle normal: ("
-        << vNormal.dX << ", "
-        << vNormal.dY << ", "
-        << vNormal.dZ << ")\n";
+    std::cout << "Recovered local vector: ("
+        << vRecovered.dX << ", "
+        << vRecovered.dY << ", "
+        << vRecovered.dZ << ")\n";
 
-    std::cout << "Triangle area: "
-        << triangleArea(ptA, ptB, ptC)
+    const SBasis3 sInput{
+        {1.0, 1.0, 0.0},
+        {0.0, 1.0, 0.0},
+        {1.0, 1.0, 2.0}
+    };
+
+    SBasis3 sResult{};
+
+    if (!tryOrthonormalize(sInput, sResult))
+    {
+        std::cerr << "Orthonormalization failed\n";
+
+        return 1;
+    }
+
+    std::cout << "Orthonormal basis:\n";
+
+    std::cout << "X: ("
+        << sResult.vX.dX << ", "
+        << sResult.vX.dY << ", "
+        << sResult.vX.dZ << ")\n";
+
+    std::cout << "Y: ("
+        << sResult.vY.dX << ", "
+        << sResult.vY.dY << ", "
+        << sResult.vY.dZ << ")\n";
+
+    std::cout << "Z: ("
+        << sResult.vZ.dX << ", "
+        << sResult.vZ.dY << ", "
+        << sResult.vZ.dZ << ")\n";
+
+    std::cout << std::boolalpha
+        << "Is orthonormal: "
+        << isOrthonormal(sResult)
         << '\n';
 
-    const SVector3 vEdgeA{ 2.0, 0.0, 0.0 };
-    const SVector3 vEdgeB{ 0.0, 3.0, 0.0 };
-    const SVector3 vEdgeC{ 1.0, 1.0, 4.0 };
-
-    const double dSignedVolume =
-        scalarTripleProduct(
-            vEdgeA,
-            vEdgeB,
-            vEdgeC);
-
-    std::cout << "Signed volume: "
-        << dSignedVolume
+    std::cout << "Orientation: "
+        << scalarTripleProduct(
+            sResult.vX,
+            sResult.vY,
+            sResult.vZ)
         << '\n';
 
     return 0;

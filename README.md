@@ -19,6 +19,15 @@ library for computer graphics and rendering engines.
 - Degenerate geometry handling.
 - Scale-aware normal computation.
 
+- Three-dimensional basis representation.
+- Local-to-world vector conversion.
+- World-to-local conversion for non-singular bases.
+- Orthonormal basis validation.
+- Modified Gram-Schmidt orthonormalization.
+- Near-degenerate basis rejection.
+- Explicit failure handling.
+- Automated round-trip tests.
+
 ## Technology stack
 
 - C++23
