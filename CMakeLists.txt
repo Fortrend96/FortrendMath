@@ -15,6 +15,7 @@ add_library(
     STATIC 
     src/geometry.cpp
     src/basis.cpp
+    src/affine.cpp
 )
 
 target_include_directories(FortrendMath PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
@@ -33,6 +34,7 @@ if(BUILD_TESTING)
         tests/geometry_tests.cpp
         tests/vector_products_tests.cpp
         tests/basis_tests.cpp
+        tests/affine_tests.cpp
     )
 
     target_link_libraries(FortrendMathTests PRIVATE FortrendMath GTest::gtest_main)

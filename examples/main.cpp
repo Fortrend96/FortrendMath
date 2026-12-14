@@ -1,4 +1,4 @@
-#include "fortrend/math/basis.h"
+#include "fortrend/math/affine.h"
 
 #include <iostream>
 
@@ -6,82 +6,48 @@ int main()
 {
     using namespace fortrend::math;
 
-    const SBasis3 sBasis{
-        {2.0, 0.0, 0.0},
-        {1.0, 1.0, 0.0},
-        {0.0, 0.0, 3.0}
-    };
+    const SPoint3 ptA{ 0.0, 0.0, 2.0 };
+    const SPoint3 ptB{ 4.0, 0.0, 2.0 };
+    const SPoint3 ptC{ 0.0, 4.0, 2.0 };
 
-    const SVector3 vLocal{ 1.0, 3.0, 2.0 };
+    const SPoint3 ptMiddle = lerp(ptA, ptB, 0.5);
 
-    const SVector3 vWorld =
-        fromBasis(sBasis, vLocal);
+    std::cout << "Segment midpoint: ("
+        << ptMiddle.dX << ", "
+        << ptMiddle.dY << ", "
+        << ptMiddle.dZ << ")\n";
 
-    std::cout << "World vector: ("
-        << vWorld.dX << ", "
-        << vWorld.dY << ", "
-        << vWorld.dZ << ")\n";
+    const SPoint3 ptExtrapolated = lerp(ptA, ptB, 1.5);
 
-    SVector3 vRecovered{};
+    std::cout << "Extrapolated point: ("
+        << ptExtrapolated.dX << ", "
+        << ptExtrapolated.dY << ", "
+        << ptExtrapolated.dZ << ")\n";
 
-    if (!tryToBasis(
-        sBasis,
-        vWorld,
-        vRecovered))
-    {
-        std::cerr << "Basis conversion failed\n";
+    constexpr double dWeightB = 0.25;
+    constexpr double dWeightC = 0.5;
 
-        return 1;
-    }
+    const SPoint3 ptTriangle = trianglePoint(ptA, ptB, ptC, dWeightB, dWeightC);
 
-    std::cout << "Recovered local vector: ("
-        << vRecovered.dX << ", "
-        << vRecovered.dY << ", "
-        << vRecovered.dZ << ")\n";
-
-    const SBasis3 sInput{
-        {1.0, 1.0, 0.0},
-        {0.0, 1.0, 0.0},
-        {1.0, 1.0, 2.0}
-    };
-
-    SBasis3 sResult{};
-
-    if (!tryOrthonormalize(sInput, sResult))
-    {
-        std::cerr << "Orthonormalization failed\n";
-
-        return 1;
-    }
-
-    std::cout << "Orthonormal basis:\n";
-
-    std::cout << "X: ("
-        << sResult.vX.dX << ", "
-        << sResult.vX.dY << ", "
-        << sResult.vX.dZ << ")\n";
-
-    std::cout << "Y: ("
-        << sResult.vY.dX << ", "
-        << sResult.vY.dY << ", "
-        << sResult.vY.dZ << ")\n";
-
-    std::cout << "Z: ("
-        << sResult.vZ.dX << ", "
-        << sResult.vZ.dY << ", "
-        << sResult.vZ.dZ << ")\n";
+    std::cout << "Triangle point: ("
+        << ptTriangle.dX << ", "
+        << ptTriangle.dY << ", "
+        << ptTriangle.dZ << ")\n";
 
     std::cout << std::boolalpha
-        << "Is orthonormal: "
-        << isOrthonormal(sResult)
+        << "Convex weights: "
+        << isConvexTriangleWeights(dWeightB, dWeightC)
         << '\n';
 
-    std::cout << "Orientation: "
-        << scalarTripleProduct(
-            sResult.vX,
-            sResult.vY,
-            sResult.vZ)
-        << '\n';
+    const SVector3 vOffset{ 10.0, -20.0, 30.0 };
+
+    const SPoint3 ptTranslated =
+        trianglePoint( ptA + vOffset, ptB + vOffset, ptC + vOffset, dWeightB, dWeightC);
+
+    std::cout << "Translated triangle point: ("
+        << ptTranslated.dX << ", "
+        << ptTranslated.dY << ", "
+        << ptTranslated.dZ << ")\n";
 
     return 0;
 }

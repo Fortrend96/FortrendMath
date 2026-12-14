@@ -28,6 +28,14 @@ library for computer graphics and rendering engines.
 - Explicit failure handling.
 - Automated round-trip tests.
 
+- Type-safe affine point operations.
+- Point and vector linear interpolation.
+- Extrapolation support.
+- Barycentric triangle point construction.
+- Convex combination weight validation.
+- Translation equivariance tests.
+- Compile-time point and vector operation checks.
+
 ## Technology stack
 
 - C++23
