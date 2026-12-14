@@ -43,6 +43,13 @@ library for computer graphics and rendering engines.
 - Cauchy-Schwarz inequality tests.
 - Metric symmetry and translation invariance tests.
 
+- Numerically stable Euclidean vector length.
+- Scale-independent vector normalization.
+- Zero and non-finite vector rejection.
+- Extreme-scale and subnormal input tests.
+- Floating-point precision experiments.
+- Large-world coordinate precision tests.
+
 ## Technology stack
 
 - C++23

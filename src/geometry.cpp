@@ -94,39 +94,46 @@ namespace fortrend::math
         return length(ptB - ptA);
     }
 
-    bool tryNormalize(const SVector3& vValue, SVector3& vResult) noexcept
+    bool tryNormalize(
+        const SVector3& vValue,
+        SVector3& vResult) noexcept
     {
-        // Проверяем корректность входных компонент.
-        if (!std::isfinite(vValue.dX)
-            ||!std::isfinite(vValue.dY)
-            ||!std::isfinite(vValue.dZ))
+        if (!std::isfinite(vValue.dX) ||
+            !std::isfinite(vValue.dY) ||
+            !std::isfinite(vValue.dZ))
         {
             return false;
         }
 
-        // Определяем масштаб исходного вектора.
-        const double dScale = 
-            std::max({ std::abs(vValue.dX), std::abs(vValue.dY), std::abs(vValue.dZ) });
+        const double dScale = std::max({
+            std::abs(vValue.dX),
+            std::abs(vValue.dY),
+            std::abs(vValue.dZ)
+            });
 
-// Нулевой вектор не имеет направления.
-if (dScale == 0.0)
-{
-    return false;
-}
+        if (dScale == 0.0)
+        {
+            return false;
+        }
 
-// Приводим компоненты к безопасному диапазону.
-const SVector3 vScaled{
-    vValue.dX / dScale,
-    vValue.dY / dScale,
-    vValue.dZ / dScale
-};
+        const SVector3 vScaled{
+            vValue.dX / dScale,
+            vValue.dY / dScale,
+            vValue.dZ / dScale
+        };
 
-const double dLength = length(vScaled);
+        const double dLength = std::sqrt(
+            vScaled.dX * vScaled.dX +
+            vScaled.dY * vScaled.dY +
+            vScaled.dZ * vScaled.dZ);
 
-// Формируем единичный вектор.
-vResult = { vScaled.dX / dLength, vScaled.dY / dLength, vScaled.dZ / dLength };
+        vResult = {
+            vScaled.dX / dLength,
+            vScaled.dY / dLength,
+            vScaled.dZ / dLength
+        };
 
-return true;
+        return true;
     }
 
     bool almostEqual(double dA, double dB, double dAbsTolerance, double dRelTolerance) noexcept

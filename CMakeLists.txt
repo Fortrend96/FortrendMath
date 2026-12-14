@@ -43,6 +43,7 @@ if(BUILD_TESTING)
         tests/basis_tests.cpp
         tests/affine_tests.cpp
         tests/norms_tests.cpp
+        tests/numeric_tests.cpp
     )
 
     target_link_libraries(FortrendMathTests PRIVATE FortrendMath GTest::gtest_main)
