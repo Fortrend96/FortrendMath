@@ -18,11 +18,13 @@ add_library(
     include/fortrend/math/basis.h
     include/fortrend/math/affine.h
     include/fortrend/math/norms.h
+    include/fortrend/math/trigonometry.h
 
     src/geometry.cpp
     src/basis.cpp
     src/affine.cpp
     src/norms.cpp
+    src/trigonometry.cpp
 )
 
 target_include_directories(FortrendMath PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
@@ -44,6 +46,7 @@ if(BUILD_TESTING)
         tests/affine_tests.cpp
         tests/norms_tests.cpp
         tests/numeric_tests.cpp
+        tests/trigonometry_tests.cpp
     )
 
     target_link_libraries(FortrendMathTests PRIVATE FortrendMath GTest::gtest_main)

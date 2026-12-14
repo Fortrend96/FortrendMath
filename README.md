@@ -50,6 +50,13 @@ library for computer graphics and rendering engines.
 - Floating-point precision experiments.
 - Large-world coordinate precision tests.
 
+- Degree and radian conversion.
+- Angle wrapping.
+- Rotation around the Z axis.
+- XY heading calculation.
+- Spherical orbit coordinates.
+- Rotation invariants and orbit radius tests.
+
 ## Technology stack
 
 - C++23

@@ -12,7 +12,10 @@ TEST(StableLengthTests, OrdinaryVector)
 {
     const SVector3 vValue{ 3.0, 4.0, 12.0 };
 
-    EXPECT_NEAR( length(vValue), 13.0, 1e-12);
+    EXPECT_NEAR(
+        length(vValue),
+        13.0,
+        1e-12);
 }
 
 
@@ -43,14 +46,19 @@ TEST(StableLengthTests, ExtremeScales)
 
         ASSERT_TRUE(std::isfinite(dResult));
 
-        EXPECT_NEAR( dResult / dExpected, 1.0, 1e-14);
+        EXPECT_NEAR(
+            dResult / dExpected,
+            1.0,
+            1e-14);
     }
 }
 
 
 TEST(StableLengthTests, ZeroVector)
 {
-    EXPECT_DOUBLE_EQ(length(SVector3{}), 0.0);
+    EXPECT_DOUBLE_EQ(
+        length(SVector3{}),
+        0.0);
 }
 
 
@@ -78,32 +86,49 @@ TEST(StableNormalizationTests, ExtremeScales)
 
         SVector3 vResult{};
 
-        ASSERT_TRUE(tryNormalize(vValue, vResult));
+        ASSERT_TRUE(
+            tryNormalize(vValue, vResult));
 
         EXPECT_NEAR(vResult.dX, 0.6, 1e-14);
         EXPECT_NEAR(vResult.dY, 0.8, 1e-14);
         EXPECT_NEAR(vResult.dZ, 0.0, 1e-14);
 
-        EXPECT_NEAR( length(vResult), 1.0, 1e-14);
+        EXPECT_NEAR(
+            length(vResult),
+            1.0,
+            1e-14);
     }
 }
 
 
 TEST(StableNormalizationTests, LargestComponents)
 {
-    const double dMax = std::numeric_limits<double>::max();
+    const double dMax =
+        std::numeric_limits<double>::max();
 
-    const SVector3 vValue{ dMax, dMax, 0.0 };
+    const SVector3 vValue{
+        dMax,
+        dMax,
+        0.0
+    };
 
     SVector3 vResult{};
 
-    ASSERT_TRUE(tryNormalize(vValue, vResult));
+    ASSERT_TRUE(
+        tryNormalize(vValue, vResult));
 
-    const double dExpected = 1.0 / std::sqrt(2.0);
+    const double dExpected =
+        1.0 / std::sqrt(2.0);
 
-    EXPECT_NEAR(vResult.dX, dExpected, 1e-14 );
+    EXPECT_NEAR(
+        vResult.dX,
+        dExpected,
+        1e-14);
 
-    EXPECT_NEAR(vResult.dY, dExpected, 1e-14);
+    EXPECT_NEAR(
+        vResult.dY,
+        dExpected,
+        1e-14);
 
     EXPECT_DOUBLE_EQ(vResult.dZ, 0.0);
 }
@@ -111,19 +136,32 @@ TEST(StableNormalizationTests, LargestComponents)
 
 TEST(StableNormalizationTests, SubnormalComponents)
 {
-    const double dTiny = std::numeric_limits<double>::denorm_min();
+    const double dTiny =
+        std::numeric_limits<double>::denorm_min();
 
-    const SVector3 vValue{ dTiny, dTiny, 0.0 };
+    const SVector3 vValue{
+        dTiny,
+        dTiny,
+        0.0
+    };
 
     SVector3 vResult{};
 
-    ASSERT_TRUE((vValue, vResult));
+    ASSERT_TRUE(
+        tryNormalize(vValue, vResult));
 
-    const double dExpected = 1.0 / std::sqrt(2.0);
+    const double dExpected =
+        1.0 / std::sqrt(2.0);
 
-    EXPECT_NEAR( vResult.dX, dExpected, 1e-14);
+    EXPECT_NEAR(
+        vResult.dX,
+        dExpected,
+        1e-14);
 
-    EXPECT_NEAR(vResult.dY, dExpected,1e-14);
+    EXPECT_NEAR(
+        vResult.dY,
+        dExpected,
+        1e-14);
 
     EXPECT_DOUBLE_EQ(vResult.dZ, 0.0);
 }
@@ -135,7 +173,8 @@ TEST(StableNormalizationTests, RejectZero)
 
     SVector3 vResult{ 7.0, 8.0, 9.0 };
 
-    EXPECT_FALSE(tryNormalize(vValue, vResult));
+    EXPECT_FALSE(
+        tryNormalize(vValue, vResult));
 
     EXPECT_DOUBLE_EQ(vResult.dX, 7.0);
     EXPECT_DOUBLE_EQ(vResult.dY, 8.0);
@@ -145,9 +184,11 @@ TEST(StableNormalizationTests, RejectZero)
 
 TEST(StableNormalizationTests, RejectNonFinite)
 {
-    const double dNaN = std::numeric_limits<double>::quiet_NaN();
+    const double dNaN =
+        std::numeric_limits<double>::quiet_NaN();
 
-    const double dInfinity = std::numeric_limits<double>::infinity();
+    const double dInfinity =
+        std::numeric_limits<double>::infinity();
 
     const SVector3 vValues[]{
         {dNaN, 1.0, 0.0},
@@ -162,7 +203,8 @@ TEST(StableNormalizationTests, RejectNonFinite)
     {
         SVector3 vResult{ 7.0, 8.0, 9.0 };
 
-        EXPECT_FALSE(tryNormalize(vValue, vResult));
+        EXPECT_FALSE(
+            tryNormalize(vValue, vResult));
 
         EXPECT_DOUBLE_EQ(vResult.dX, 7.0);
         EXPECT_DOUBLE_EQ(vResult.dY, 8.0);
@@ -173,9 +215,14 @@ TEST(StableNormalizationTests, RejectNonFinite)
 
 TEST(StableNormalizationTests, InPlaceNormalization)
 {
-    SVector3 vValue{-3e200, 4e200, 0.0};
+    SVector3 vValue{
+        -3e200,
+        4e200,
+        0.0
+    };
 
-    ASSERT_TRUE(tryNormalize(vValue, vValue));
+    ASSERT_TRUE(
+        tryNormalize(vValue, vValue));
 
     EXPECT_NEAR(vValue.dX, -0.6, 1e-14);
     EXPECT_NEAR(vValue.dY, 0.8, 1e-14);
@@ -195,5 +242,7 @@ TEST(FloatingPointTests, LargeWorldCoordinates)
 
     EXPECT_DOUBLE_EQ(dB - dA, 1.0);
 
-    EXPECT_FLOAT_EQ(static_cast<float>(dB - dA), 1.0f);
+    EXPECT_FLOAT_EQ(
+        static_cast<float>(dB - dA),
+        1.0f);
 }

@@ -1,147 +1,69 @@
-#include "fortrend/math/geometry.h"
+#include "fortrend/math/trigonometry.h"
 
-#include <algorithm>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
-#include <limits>
-
-using namespace fortrend::math;
-
-
-double lengthNaive(const SVector3& vValue) noexcept
-{
-    return std::sqrt(
-        vValue.dX * vValue.dX +
-        vValue.dY * vValue.dY +
-        vValue.dZ * vValue.dZ);
-}
-
-
-double lengthScaled(const SVector3& vValue) noexcept
-{
-    if (!std::isfinite(vValue.dX) ||
-        !std::isfinite(vValue.dY) ||
-        !std::isfinite(vValue.dZ))
-    {
-        return std::hypot(vValue.dX, vValue.dY, vValue.dZ);
-    }
-
-    const double dScale = std::max({
-        std::abs(vValue.dX),
-        std::abs(vValue.dY),
-        std::abs(vValue.dZ)
-        });
-
-    if (dScale == 0.0)
-    {
-        return 0.0;
-    }
-
-    const SVector3 vScaled{
-        vValue.dX / dScale,
-        vValue.dY / dScale,
-        vValue.dZ / dScale
-    };
-
-    return dScale * std::sqrt(
-        vScaled.dX * vScaled.dX +
-        vScaled.dY * vScaled.dY +
-        vScaled.dZ * vScaled.dZ
-    );
-}
-
-
-template<typename T>
-void printNumericLimits(const char* pszName)
-{
-    using TLimits = std::numeric_limits<T>;
-
-    std::cout << pszName << '\n'
-        << "Digits: "
-        << TLimits::digits << '\n'
-        << "Epsilon: "
-        << TLimits::epsilon() << '\n'
-        << "Minimum normal: "
-        << TLimits::min() << '\n'
-        << "Minimum subnormal: "
-        << TLimits::denorm_min() << '\n'
-        << "Maximum: "
-        << TLimits::max() << "\n\n";
-}
-
 
 int main()
 {
-    std::cout << std::scientific
-        << std::setprecision(9);
+    using namespace fortrend::math;
 
-    printNumericLimits<float>("Float");
-    printNumericLimits<double>("Double");
+    std::cout << std::fixed
+        << std::setprecision(6);
 
-    const double dScales[]{
-        1e-300,
-        1e-200,
-        1e-100,
-        1.0,
-        1e100,
-        1e200,
-        1e300
-    };
+    const double dAngle = toRadians(90.0);
 
-    for (const double dScale : dScales)
+    std::cout << "90 degrees in radians: "
+        << dAngle << '\n';
+
+    const SVector3 vValue{ 3.0, 4.0, 7.0 };
+
+    const SVector3 vRotated =
+        rotateAroundZ(vValue, dAngle);
+
+    std::cout << "Rotated vector: ("
+        << vRotated.dX << ", "
+        << vRotated.dY << ", "
+        << vRotated.dZ << ")\n";
+
+    const double dWrapped =
+        wrapRadians(toRadians(-30.0));
+
+    std::cout << "Wrapped angle: "
+        << toDegrees(dWrapped)
+        << " degrees\n";
+
+    double dHeading = 0.0;
+
+    if (!tryHeadingXY(vValue, dHeading))
     {
-        const SVector3 vValue{
-            3.0 * dScale,
-            4.0 * dScale,
-            0.0
-        };
-
-        std::cout << "Scale: "
-            << dScale << '\n'
-            << "Naive: "
-            << lengthNaive(vValue) << '\n'
-            << "Scaled: "
-            << lengthScaled(vValue) << '\n'
-            << "Hypot: "
-            << length(vValue) << '\n';
-
-        SVector3 vNormalized{};
-
-        if (!tryNormalize(vValue, vNormalized))
-        {
-            std::cerr << "Normalization failed\n";
-            return 1;
-        }
-
-        std::cout << "Normalized: ("
-            << vNormalized.dX << ", "
-            << vNormalized.dY << ", "
-            << vNormalized.dZ << ")\n\n";
+        std::cerr << "Invalid XY direction\n";
+        return 1;
     }
 
-    const float fA = 100'000'000.0f;
-    const float fB = 100'000'001.0f;
+    std::cout << "Heading: "
+        << toDegrees(dHeading)
+        << " degrees\n";
 
-    const float fNext = std::nextafter(
-        fA,
-        std::numeric_limits<float>::infinity());
+    const SVector3 vOrbit = orbitOffset(
+        10.0,
+        toRadians(45.0),
+        toRadians(30.0));
 
-    std::cout << "Float difference: "
-        << fB - fA << '\n';
+    std::cout << "Orbit offset: ("
+        << vOrbit.dX << ", "
+        << vOrbit.dY << ", "
+        << vOrbit.dZ << ")\n";
 
-    std::cout << "Float spacing: "
-        << fNext - fA << '\n';
+    const double dFovY = toRadians(60.0);
+    const double dDistance = 10.0;
 
-    const double dA = 100'000'000.0;
-    const double dB = 100'000'001.0;
+    const double dVisibleHeight =
+        2.0 * dDistance *
+        std::tan(dFovY * 0.5);
 
-    std::cout << "Double difference: "
-        << dB - dA << '\n';
-
-    std::cout << "Rebased float difference: "
-        << static_cast<float>(dB - dA)
-        << '\n';
+    std::cout << "Visible height: "
+        << dVisibleHeight << '\n';
 
     return 0;
 }
