@@ -1,4 +1,4 @@
-#include "fortrend/math/affine.h"
+#include "fortrend/math/norms.h"
 
 #include <iostream>
 
@@ -6,48 +6,54 @@ int main()
 {
     using namespace fortrend::math;
 
-    const SPoint3 ptA{ 0.0, 0.0, 2.0 };
-    const SPoint3 ptB{ 4.0, 0.0, 2.0 };
-    const SPoint3 ptC{ 0.0, 4.0, 2.0 };
+    const SVector3 vValue{ 3.0, -4.0, 12.0 };
 
-    const SPoint3 ptMiddle = lerp(ptA, ptB, 0.5);
+    std::cout << "Vector: ("
+        << vValue.dX << ", "
+        << vValue.dY << ", "
+        << vValue.dZ << ")\n";
 
-    std::cout << "Segment midpoint: ("
-        << ptMiddle.dX << ", "
-        << ptMiddle.dY << ", "
-        << ptMiddle.dZ << ")\n";
-
-    const SPoint3 ptExtrapolated = lerp(ptA, ptB, 1.5);
-
-    std::cout << "Extrapolated point: ("
-        << ptExtrapolated.dX << ", "
-        << ptExtrapolated.dY << ", "
-        << ptExtrapolated.dZ << ")\n";
-
-    constexpr double dWeightB = 0.25;
-    constexpr double dWeightC = 0.5;
-
-    const SPoint3 ptTriangle = trianglePoint(ptA, ptB, ptC, dWeightB, dWeightC);
-
-    std::cout << "Triangle point: ("
-        << ptTriangle.dX << ", "
-        << ptTriangle.dY << ", "
-        << ptTriangle.dZ << ")\n";
-
-    std::cout << std::boolalpha
-        << "Convex weights: "
-        << isConvexTriangleWeights(dWeightB, dWeightC)
+    std::cout << "L1 norm: "
+        << normL1(vValue)
         << '\n';
 
-    const SVector3 vOffset{ 10.0, -20.0, 30.0 };
+    std::cout << "L2 norm: "
+        << length(vValue)
+        << '\n';
 
-    const SPoint3 ptTranslated =
-        trianglePoint( ptA + vOffset, ptB + vOffset, ptC + vOffset, dWeightB, dWeightC);
+    std::cout << "LInf norm: "
+        << normLInf(vValue)
+        << '\n';
 
-    std::cout << "Translated triangle point: ("
-        << ptTranslated.dX << ", "
-        << ptTranslated.dY << ", "
-        << ptTranslated.dZ << ")\n";
+    const SPoint3 ptA{ 1.0, 2.0, 3.0 };
+    const SPoint3 ptB{ 4.0, -2.0, 15.0 };
+
+    std::cout << "\nDistances:\n";
+
+    std::cout << "Manhattan: "
+        << distanceL1(ptA, ptB)
+        << '\n';
+
+    std::cout << "Euclidean: "
+        << length(ptB - ptA)
+        << '\n';
+
+    std::cout << "Chebyshev: "
+        << distanceLInf(ptA, ptB)
+        << '\n';
+
+    const SVector3 vA{ 3.0, 4.0, 0.0 };
+    const SVector3 vB{ 1.0, 2.0, 2.0 };
+
+    std::cout << "\nCauchy-Schwarz:\n";
+
+    std::cout << "Dot product: "
+        << dot(vA, vB)
+        << '\n';
+
+    std::cout << "Product of lengths: "
+        << length(vA) * length(vB)
+        << '\n';
 
     return 0;
 }

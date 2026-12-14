@@ -36,6 +36,13 @@ library for computer graphics and rendering engines.
 - Translation equivariance tests.
 - Compile-time point and vector operation checks.
 
+- Manhattan (L1) vector norm.
+- Chebyshev (L-infinity) vector norm.
+- Manhattan and Chebyshev point distances.
+- Norm inequality verification.
+- Cauchy-Schwarz inequality tests.
+- Metric symmetry and translation invariance tests.
+
 ## Technology stack
 
 - C++23
