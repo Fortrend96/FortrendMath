@@ -57,6 +57,16 @@ library for computer graphics and rendering engines.
 - Spherical orbit coordinates.
 - Rotation invariants and orbit radius tests.
 
+- Fixed-size 2x2, 3x3 and 4x4 matrices.
+- Row-major matrix storage.
+- Matrix element access.
+- Identity matrix construction.
+- Matrix-matrix multiplication.
+- Matrix-vector multiplication.
+- Homogeneous coordinate transformation examples.
+- Transformation order and identity tests.
+- Compile-time matrix arithmetic checks.
+
 ## Technology stack
 
 - C++23

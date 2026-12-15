@@ -19,6 +19,7 @@ add_library(
     include/fortrend/math/affine.h
     include/fortrend/math/norms.h
     include/fortrend/math/trigonometry.h
+    include/fortrend/math/matrix.h
 
     src/geometry.cpp
     src/basis.cpp
@@ -47,6 +48,7 @@ if(BUILD_TESTING)
         tests/norms_tests.cpp
         tests/numeric_tests.cpp
         tests/trigonometry_tests.cpp
+        tests/matrix_tests.cpp
     )
 
     target_link_libraries(FortrendMathTests PRIVATE FortrendMath GTest::gtest_main)

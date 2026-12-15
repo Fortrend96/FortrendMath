@@ -1,69 +1,90 @@
-#include "fortrend/math/trigonometry.h"
+#include "fortrend/math/matrix.h"
 
-#include <cmath>
-#include <iomanip>
+#include <array>
 #include <iostream>
+
+using namespace fortrend::math;
+
+
+template<std::size_t N>
+void printMatrix(const SMatrix<N>& mMatrix)
+{
+    for (std::size_t nRow = 0; nRow < N; ++nRow)
+    {
+        for (std::size_t nColumn = 0; nColumn < N; ++nColumn)
+        {
+            std::cout << mMatrix.at(nRow, nColumn) << ' ';
+        }
+
+        std::cout << '\n';
+    }
+}
+
+
+template<std::size_t N>
+void printVector(const std::array<double, N>& aVector)
+{
+    std::cout << '(';
+
+    for (std::size_t i = 0; i < N; ++i)
+    {
+        if (i != 0)
+        {
+            std::cout << ", ";
+        }
+
+        std::cout << aVector[i];
+    }
+
+    std::cout << ")\n";
+}
+
 
 int main()
 {
-    using namespace fortrend::math;
+    const SMatrix2 mA{ {
+        1.0, 2.0,
+        3.0, 4.0
+    } };
 
-    std::cout << std::fixed
-        << std::setprecision(6);
+    const SMatrix2 mB{ {
+        5.0, 6.0,
+        7.0, 8.0
+    } };
 
-    const double dAngle = toRadians(90.0);
+    std::cout << "A * B:\n";
+    printMatrix(mA * mB);
 
-    std::cout << "90 degrees in radians: "
-        << dAngle << '\n';
+    std::cout << "\nB * A:\n";
+    printMatrix(mB * mA);
 
-    const SVector3 vValue{ 3.0, 4.0, 7.0 };
+    const SMatrix3 mRotation{ {
+         0.0, -1.0, 0.0,
+         1.0,  0.0, 0.0,
+         0.0,  0.0, 1.0
+    } };
 
-    const SVector3 vRotated =
-        rotateAroundZ(vValue, dAngle);
+    const std::array<double, 3> aVector{3.0, 4.0, 7.0 };
 
-    std::cout << "Rotated vector: ("
-        << vRotated.dX << ", "
-        << vRotated.dY << ", "
-        << vRotated.dZ << ")\n";
+    std::cout << "\nRotated vector:\n";
+    printVector(mRotation * aVector);
 
-    const double dWrapped =
-        wrapRadians(toRadians(-30.0));
+    const SMatrix4 mTranslation{ {
+        1.0, 0.0, 0.0, 10.0,
+        0.0, 1.0, 0.0, 20.0,
+        0.0, 0.0, 1.0, 30.0,
+        0.0, 0.0, 0.0,  1.0
+    } };
 
-    std::cout << "Wrapped angle: "
-        << toDegrees(dWrapped)
-        << " degrees\n";
+    const std::array<double, 4> aPoint{ 1.0, 2.0, 3.0, 1.0 };
 
-    double dHeading = 0.0;
+    const std::array<double, 4> aDirection{ 1.0, 2.0, 3.0, 0.0 };
 
-    if (!tryHeadingXY(vValue, dHeading))
-    {
-        std::cerr << "Invalid XY direction\n";
-        return 1;
-    }
+    std::cout << "\nTranslated point:\n";
+    printVector(mTranslation * aPoint);
 
-    std::cout << "Heading: "
-        << toDegrees(dHeading)
-        << " degrees\n";
-
-    const SVector3 vOrbit = orbitOffset(
-        10.0,
-        toRadians(45.0),
-        toRadians(30.0));
-
-    std::cout << "Orbit offset: ("
-        << vOrbit.dX << ", "
-        << vOrbit.dY << ", "
-        << vOrbit.dZ << ")\n";
-
-    const double dFovY = toRadians(60.0);
-    const double dDistance = 10.0;
-
-    const double dVisibleHeight =
-        2.0 * dDistance *
-        std::tan(dFovY * 0.5);
-
-    std::cout << "Visible height: "
-        << dVisibleHeight << '\n';
+    std::cout << "\nTranslated direction:\n";
+    printVector(mTranslation * aDirection);
 
     return 0;
 }
