@@ -67,6 +67,15 @@ library for computer graphics and rendering engines.
 - Transformation order and identity tests.
 - Compile-time matrix arithmetic checks.
 
+- Determinants of 2x2, 3x3 and 4x4 matrices.
+- Compile-time determinant evaluation.
+- Numerical rank estimation.
+- Matrix scale normalization.
+- Gaussian elimination with partial pivoting.
+- Singular transformation analysis.
+- Reflection and orientation checks.
+- Tolerance-dependent rank estimation tests.
+
 ## Technology stack
 
 - C++23
