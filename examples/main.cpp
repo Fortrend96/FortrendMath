@@ -1,90 +1,65 @@
-#include "fortrend/math/matrix_analysis.h"
+#include <fortrend/math/matrix_basis.h>
 
+#include <array>
 #include <iostream>
-
-using namespace fortrend::math;
-
-
-template<std::size_t N>
-void printAnalysis(
-    const char* pszName,
-    const SMatrix<N>& mMatrix,
-    double dTolerance)
-{
-    std::size_t nRank = 0;
-
-    std::cout << pszName
-        << ": determinant = "
-        << determinant(mMatrix);
-
-    if (tryEstimateRank(
-        mMatrix,
-        dTolerance,
-        nRank))
-    {
-        std::cout << ", estimated rank = "
-            << nRank
-            << '\n';
-    }
-    else
-    {
-        std::cout << ", invalid rank input\n";
-    }
-}
-
 
 int main()
 {
-    const SMatrix3 mScale{ {
-        2.0, 0.0, 0.0,
-        0.0, 3.0, 0.0,
-        0.0, 0.0, 4.0
+    using namespace fortrend::math;
+
+    const SMatrix2 mSource
+    { {
+        2.0, 1.0,
+        0.0, 1.0
     } };
 
-    const SMatrix3 mReflection{ {
-       -1.0, 0.0, 0.0,
-        0.0, 1.0, 0.0,
-        0.0, 0.0, 1.0
+    const SMatrix2 mTarget
+    { {
+        0.0, -1.0,
+        1.0,  0.0
     } };
 
-    const SMatrix3 mProjection{ {
-        1.0, 0.0, 0.0,
-        0.0, 1.0, 0.0,
-        0.0, 0.0, 0.0
-    } };
+    const std::array<double, 2> aSourceCoordinates
+    {
+        1.0, 3.0
+    };
 
-    const SMatrix3 mAlmostSingular{ {
-        1.0, 0.0, 0.0,
-        0.0, 1.0, 0.0,
-        0.0, 0.0, 1e-14
-    } };
+    SMatrix2 mConversion{};
 
-    constexpr double dTolerance = 1e-12;
+    if (!tryChangeBasis(
+        mSource,
+        mTarget,
+        1e-12,
+        mConversion))
+    {
+        std::cerr << "Invalid coordinate basis\n";
 
-    printAnalysis(
-        "Scale",
-        mScale,
-        dTolerance);
+        return 1;
+    }
 
-    printAnalysis(
-        "Reflection",
-        mReflection,
-        dTolerance);
+    const auto aTargetCoordinates =
+        mConversion * aSourceCoordinates;
 
-    printAnalysis(
-        "Projection",
-        mProjection,
-        dTolerance);
+    const auto aWorldFromSource =
+        mSource * aSourceCoordinates;
 
-    printAnalysis(
-        "Near singular (1e-12)",
-        mAlmostSingular,
-        dTolerance);
+    const auto aWorldFromTarget =
+        mTarget * aTargetCoordinates;
 
-    printAnalysis(
-        "Near singular (1e-16)",
-        mAlmostSingular,
-        1e-16);
+    std::cout
+        << "Target coordinates: "
+        << aTargetCoordinates[0] << ", "
+        << aTargetCoordinates[1] << '\n';
+
+    std::cout
+        << "World from source: "
+        << aWorldFromSource[0] << ", "
+        << aWorldFromSource[1] << '\n';
+
+    std::cout
+        << "World from target: "
+        << aWorldFromTarget[0] << ", "
+        << aWorldFromTarget[1] << '\n';
 
     return 0;
 }

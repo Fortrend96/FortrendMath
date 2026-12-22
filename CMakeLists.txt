@@ -22,6 +22,7 @@ add_library(
     include/fortrend/math/matrix.h
     include/fortrend/math/matrix_analysis.h
     include/fortrend/math/matrix_inverse.h
+    include/fortrend/math/matrix_basis.h
 
     src/geometry.cpp
     src/basis.cpp
@@ -53,6 +54,7 @@ if(BUILD_TESTING)
         tests/matrix_tests.cpp
         tests/matrix_analysis_tests.cpp
         tests/matrix_inverse_tests.cpp
+        tests/matrix_basis_tests.cpp
     )
 
     target_link_libraries(FortrendMathTests PRIVATE FortrendMath GTest::gtest_main)

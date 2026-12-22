@@ -183,7 +183,7 @@ namespace fortrend::math
         return true;
     }
 
-    [[nodiscard]] bool tryInverseAffine(
+    [[nodiscard]] inline bool tryInverseAffine(
         const SMatrix4& mMatrix,
         double dRelativeTolerance,
         SMatrix4& mResult
@@ -254,7 +254,7 @@ namespace fortrend::math
         return true;
     }
 
-    [[nodiscard]] bool tryNormalMatrix(
+    [[nodiscard]] inline bool tryNormalMatrix(
         const SMatrix3& mLinear,
         double dRelativeTolerance,
         SMatrix3& mResult

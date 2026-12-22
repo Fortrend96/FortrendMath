@@ -16,13 +16,9 @@ namespace fortrend::math::tests
         {
             for (std::size_t j = 0; j < N; ++j)
             {
-                const double dExpected =
-                    i == j ? 1.0 : 0.0;
+                const double dExpected =  i == j ? 1.0 : 0.0;
 
-                EXPECT_NEAR(
-                    mMatrix.at(i, j),
-                    dExpected,
-                    kTolerance);
+                EXPECT_NEAR(mMatrix.at(i, j), dExpected, kTolerance);
             }
         }
     }
