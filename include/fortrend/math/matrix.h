@@ -7,6 +7,9 @@ namespace fortrend::math
 {
 
     template<std::size_t N>
+    using TVector = std::array<double, N>;
+
+    template<std::size_t N>
     struct SMatrix
     {
         static_assert(N >= 2 && N <= 4);
